@@ -172,6 +172,12 @@ test('seed history is continuous', () => {
   const days = OT.dailyHistory(1, 30, mins[0].t, mins[0].o);
   assert.equal(days.length, 30);
   assert.ok(Math.abs(days[29].c - mins[0].o) < 1e-6);
+  assert.equal(OT.INSTRUMENTS.length, 16);
+  for (const inst of OT.INSTRUMENTS) {
+    const bars = OT.minuteHistory(inst.id, 60, 1797700000);
+    assert.equal(bars.length, 60, `${inst.symbol} history`);
+    assert.ok(bars[59].c > 0, `${inst.symbol} last price`);
+  }
 });
 
 console.log('ok   local backend: candles, orders, alerts, replay');
@@ -262,7 +268,7 @@ await be.replayAction({ symbol: 1, action: 'stop' });
 {
   const now = Math.floor(Date.now() / 1000);
   const IV = { '1m': 60, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800 };
-  const base = { BTCUSDT: 47000, ETHUSDT: 3000, SOLUSDT: 150, XRPUSDT: 0.5 };
+  const base = { BTCUSDT: 47000, ETHUSDT: 3000, SOLUSDT: 150, XRPUSDT: 0.5, BNBUSDT: 450, ADAUSDT: 0.13, DOGEUSDT: 0.05, AVAXUSDT: 6, DOTUSDT: 0.57, LINKUSDT: 8, LTCUSDT: 42, BCHUSDT: 180, ATOMUSDT: 0.93, UNIUSDT: 4.5, NEARUSDT: 2.3, SUIUSDT: 0.58 };
   const calls = [];
   const fakeFetch = async (url) => {
     calls.push(url);
@@ -282,9 +288,9 @@ await be.replayAction({ symbol: 1, action: 'stop' });
   class FakeWS { constructor(url) { this.url = url; sock = this; } close() { this.closed = true; } }
   const live = await OT.LiveBackend.create({ fetch: fakeFetch, WebSocket: FakeWS });
   const inst = await live.instruments();
-  assert.deepEqual(inst.map((i) => i.symbol), ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT']);
+  assert.deepEqual(inst.map((i) => i.symbol), ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BNBUSDT', 'ADAUSDT', 'DOGEUSDT', 'AVAXUSDT', 'DOTUSDT', 'LINKUSDT', 'LTCUSDT', 'BCHUSDT', 'ATOMUSDT', 'UNIUSDT', 'NEARUSDT', 'SUIUSDT']);
   assert.equal(inst[0].change24h, 1.25);
-  assert.ok(sock.url.includes('btcusdt@aggTrade') && sock.url.includes('xrpusdt@miniTicker'));
+  assert.ok(sock.url.includes('btcusdt@aggTrade') && sock.url.includes('xrpusdt@miniTicker') && sock.url.includes('suiusdt@aggTrade'));
   for (const tf of Object.keys(IV)) {
     const c = await live.candles({ symbol: 1, tf, limit: 1500 });
     assert.equal(c.candles.length, 1000, `${tf} candles`);
