@@ -32,6 +32,7 @@ header::-webkit-scrollbar{display:none}
 .menu .row.on{outline:1px solid #16c78466}
 #symFilter{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;margin-bottom:4px;outline:0}
 #symFilter:focus{border-color:#16c78466}
+.sym-hint{padding:2px 8px 6px;color:var(--muted);font-size:11px}
 .pill{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
 .pill.bid{background:#16c78424;color:var(--up)}.pill.ask{background:#ea394324;color:var(--down)}
 .sep{width:1px;height:20px;background:var(--border);flex:none}
@@ -1344,19 +1345,44 @@ function syncHeader() {
   for (const b of $('tfs').children) b.classList.toggle('on', b.dataset.tf === S.tf);
   $('symName').textContent = inst().symbol; $('tkSym').textContent = inst().symbol;
 }
-function renderSymMenu(keepFilter) {
-  const typed = keepFilter && $('symFilter') ? $('symFilter').value : '';
-  const q = typed.trim().toUpperCase();
-  const rows = S.instruments.filter((i) => !q || i.symbol.includes(q) || i.base.includes(q)).map((i) => { const p = S.quotes[i.id] || {};
+function symbolQuery(text) {
+  return String(text || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+function symbolMatches(inst, q) {
+  if (!q) return true;
+  const names = [inst.symbol, inst.base, `${inst.base}USD`, `${inst.base}USDT`];
+  return names.some((n) => n.includes(q));
+}
+function exactSymbol(text) {
+  const q = symbolQuery(text);
+  if (!q) return null;
+  return S.instruments.find((i) => [i.symbol, i.base, `${i.base}USD`, `${i.base}USDT`].includes(q)) || null;
+}
+function renderSymRows() {
+  const q = symbolQuery($('symFilter') ? $('symFilter').value : '');
+  const rows = S.instruments.filter((i) => symbolMatches(i, q)).map((i) => { const p = S.quotes[i.id] || {};
     return `<div class="row ${i.id === S.symbol ? 'on' : ''}" data-id="${i.id}"><b>${esc(i.symbol)}</b><span class="mono">${fp(p.last, decimals(i.tick))}</span><span class="mono ${sgn(p.change24h)}">${(p.change24h || 0).toFixed(2)}%</span></div>`; }).join('');
-  $('symMenu').innerHTML = `<input id="symFilter" type="search" placeholder="Search symbol" value="${esc(typed)}" autocomplete="off">${rows || '<div class="empty">No matching symbol</div>'}`;
+  $('symRows').innerHTML = rows || '<div class="empty">No matching symbol</div>';
+}
+function plotFromSearch() {
+  const typed = $('symFilter') ? $('symFilter').value : '';
+  const exact = exactSymbol(typed);
+  if (exact) { selectSymbol(exact.id); return; }
+  const first = $('symMenu').querySelector('.row');
+  if (first) selectSymbol(+first.dataset.id);
+}
+function renderSymMenu() {
+  $('symMenu').innerHTML = `<input id="symFilter" type="text" placeholder="Search symbol, then Enter" autocomplete="off" spellcheck="false"><div class="sym-hint">Type ETH or ETHUSDT, then press Enter or click the row</div><div id="symRows"></div>`;
+  renderSymRows();
   const input = $('symFilter');
-  input.oninput = () => { const v = input.selectionStart; renderSymMenu(true); const next = $('symFilter'); next.focus(); next.setSelectionRange(v, v); };
+  input.oninput = () => {
+    renderSymRows();
+    const exact = exactSymbol(input.value);
+    if (exact) selectSymbol(exact.id);
+  };
   input.onkeydown = (e) => {
     if (e.key === 'Escape') { closeMenus(); return; }
-    if (e.key !== 'Enter') return;
-    const first = $('symMenu').querySelector('.row');
-    if (first) selectSymbol(+first.dataset.id);
+    if (e.key === 'Enter') { e.preventDefault(); plotFromSearch(); }
   };
 }
 function placeMenu(menu, btn) {
