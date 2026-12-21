@@ -53,10 +53,10 @@ One native binary. No signup, no API keys.
 | **Bar replay** | Pick any bar, hide everything after it, and play the chart forward at 1×, 2×, 5× or 10×, or step bar by bar. Replay moves the chart only: orders, positions and alerts keep running on current prices |
 | **Paper trading** | $100,000 account. Market, Limit, Stop and Stop-Limit orders, stop loss and take profit, partial and full closes, editable SL/TP, 10× margin, 0.04% fees on entry and exit, order lines on the chart, fills and trade history. Margin is checked again when a pending order fills, and positions are liquidated (biggest loss first) if equity falls below half the margin they use. Money is fixed-point (micro-dollars), so balances never drift |
 | **Depth of market** | 14-level L2 ladder with cumulative size, spread and order-book imbalance |
-| **Watchlist** | BTCUSD, ETHUSD, SOLUSD and XRPUSD with live prices and 24-hour change |
+| **Watchlist** | BTC, ETH, SOL, XRP, BNB, ADA, DOGE, AVAX, DOT, LINK, LTC, BCH, ATOM, UNI, NEAR and SUI, with live prices and 24-hour change |
 | **Mobile** | The layout stacks on phones, and charts pan and pinch-zoom by touch |
 
-The live demo uses real Binance prices. The native binary uses a built-in, reproducible data generator, so it works offline with no API key. To plug in a real exchange, implement the `MarketDataProvider` trait in [`crates/adapters`](crates/adapters/src/lib.rt).
+The live demo uses real Binance prices for those 16 markets. The native binary uses a built-in, reproducible data generator, so it works offline with no API key. To plug in a real exchange, implement the `MarketDataProvider` trait in [`crates/adapters`](crates/adapters/src/lib.rt).
 
 ## Try it in your browser
 

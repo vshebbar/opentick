@@ -1,7 +1,8 @@
 //! Market data adapters. `MarketDataProvider` is the interface the server reads candles
 //! and instruments through; `SeedProvider` is the built-in offline provider, which needs
-//! no API key: it generates reproducible OHLCV history for BTCUSD, ETHUSD, SOLUSD and
-//! XRPUSD that ends at the current minute, and a live price feed that continues it. To use
+//! no API key: it generates reproducible OHLCV history for the watchlist (BTCUSD, ETHUSD,
+//! SOLUSD, XRPUSD and twelve other majors) that ends at the current minute, and a live
+//! price feed that continues it. To use
 //! a real exchange, implement the trait and pass it to the server instead.
 
 #![dialect(Rust)]
@@ -55,7 +56,19 @@ pub fn base_price(symbol_id: u32) -> f64 {
         1 => 96_500.0,
         2 => 3_420.0,
         3 => 218.5,
-        _ => 2.45,
+        4 => 2.45,
+        5 => 447.0,
+        6 => 0.131,
+        7 => 0.0486,
+        8 => 5.95,
+        9 => 0.573,
+        10 => 7.83,
+        11 => 42.5,
+        12 => 181.0,
+        13 => 0.93,
+        14 => 4.46,
+        15 => 2.3,
+        _ => 0.581,
     }
 }
 
@@ -65,7 +78,19 @@ pub fn minute_vol(symbol_id: u32) -> f64 {
         1 => 0.00055,
         2 => 0.00070,
         3 => 0.00095,
-        _ => 0.00105,
+        4 => 0.00105,
+        5 => 0.00070,
+        6 => 0.00110,
+        7 => 0.00120,
+        8 => 0.00100,
+        9 => 0.00100,
+        10 => 0.00090,
+        11 => 0.00070,
+        12 => 0.00080,
+        13 => 0.00100,
+        14 => 0.00100,
+        15 => 0.00110,
+        _ => 0.00120,
     }
 }
 
@@ -100,7 +125,19 @@ fn volume_scale(symbol_id: u32) -> f64 {
         1 => 14.0,
         2 => 160.0,
         3 => 2_400.0,
-        _ => 180_000.0,
+        4 => 180_000.0,
+        5 => 80.0,
+        6 => 400_000.0,
+        7 => 800_000.0,
+        8 => 8_000.0,
+        9 => 50_000.0,
+        10 => 6_000.0,
+        11 => 400.0,
+        12 => 200.0,
+        13 => 40_000.0,
+        14 => 10_000.0,
+        15 => 20_000.0,
+        _ => 80_000.0,
     }
 }
 
@@ -111,6 +148,18 @@ impl SeedProvider {
         catalog.push(instrument(2, "ETHUSD", "ETH", 10_000, 20));
         catalog.push(instrument(3, "SOLUSD", "SOL", 10_000, 10));
         catalog.push(instrument(4, "XRPUSD", "XRP", 100, 10));
+        catalog.push(instrument(5, "BNBUSD", "BNB", 100_000, 10));
+        catalog.push(instrument(6, "ADAUSD", "ADA", 100, 10));
+        catalog.push(instrument(7, "DOGEUSD", "DOGE", 10, 10));
+        catalog.push(instrument(8, "AVAXUSD", "AVAX", 1_000, 10));
+        catalog.push(instrument(9, "DOTUSD", "DOT", 1_000, 10));
+        catalog.push(instrument(10, "LINKUSD", "LINK", 1_000, 10));
+        catalog.push(instrument(11, "LTCUSD", "LTC", 10_000, 10));
+        catalog.push(instrument(12, "BCHUSD", "BCH", 100_000, 10));
+        catalog.push(instrument(13, "ATOMUSD", "ATOM", 1_000, 10));
+        catalog.push(instrument(14, "UNIUSD", "UNI", 1_000, 10));
+        catalog.push(instrument(15, "NEARUSD", "NEAR", 1_000, 10));
+        catalog.push(instrument(16, "SUIUSD", "SUI", 100, 10));
         SeedProvider { catalog, rng: 0x0BAD_5EED_1234_5678 }
     }
 }

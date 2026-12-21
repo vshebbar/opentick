@@ -25,10 +25,14 @@ header::-webkit-scrollbar{display:none}
 .sym{position:relative}
 .sym-btn{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;font-weight:700;color:#fff;white-space:nowrap}
 .sym-btn:hover{background:var(--panel2)}
-.menu{position:absolute;top:calc(100% + 4px);left:0;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:50;min-width:230px;box-shadow:0 12px 30px #000a;display:none}
+.menu{position:fixed;top:0;left:0;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:50;min-width:230px;max-height:min(70vh,520px);overflow-y:auto;box-shadow:0 12px 30px #000a;display:none}
 .menu.open{display:block}
 .menu .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
-.menu .row:hover{background:#ffffff0d}
+.menu .row:hover,.menu .row.on{background:#ffffff0d}
+.menu .row.on{outline:1px solid #16c78466}
+#symFilter{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;margin-bottom:4px;outline:0}
+#symFilter:focus{border-color:#16c78466}
+.sym-hint{padding:2px 8px 6px;color:var(--muted);font-size:11px}
 .pill{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
 .pill.bid{background:#16c78424;color:var(--up)}.pill.ask{background:#ea394324;color:var(--down)}
 .sep{width:1px;height:20px;background:var(--border);flex:none}
@@ -689,9 +693,9 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
       return Number(mixed >> 11n) / 9007199254740992;
     };
   }
-  const BASE = { 1: 96500, 2: 3420, 3: 218.5, 4: 2.45 };
-  const MVOL = { 1: 0.00055, 2: 0.0007, 3: 0.00095, 4: 0.00105 };
-  const VSCALE = { 1: 14, 2: 160, 3: 2400, 4: 180000 };
+  const BASE = { 1: 96500, 2: 3420, 3: 218.5, 4: 2.45, 5: 447, 6: 0.131, 7: 0.0486, 8: 5.95, 9: 0.573, 10: 7.83, 11: 42.5, 12: 181, 13: 0.93, 14: 4.46, 15: 2.3, 16: 0.581 };
+  const MVOL = { 1: 0.00055, 2: 0.0007, 3: 0.00095, 4: 0.00105, 5: 0.0007, 6: 0.0011, 7: 0.0012, 8: 0.001, 9: 0.001, 10: 0.0009, 11: 0.0007, 12: 0.0008, 13: 0.001, 14: 0.001, 15: 0.0011, 16: 0.0012 };
+  const VSCALE = { 1: 14, 2: 160, 3: 2400, 4: 180000, 5: 80, 6: 400000, 7: 800000, 8: 8000, 9: 50000, 10: 6000, 11: 400, 12: 200, 13: 40000, 14: 10000, 15: 20000, 16: 80000 };
   const seedFor = (sym, salt) => (0xA17C4A279E3779B9n ^ (big(sym) << 32n) ^ big(salt)) & MASK;
   function walk(rng, start, t0, step, count, vol, vs) {
     const bars = new Array(count);
@@ -714,6 +718,18 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
     { id: 2, symbol: 'ETHUSD', base: 'ETH', quote: 'USD', tick: 0.01, maxLeverage: 20 },
     { id: 3, symbol: 'SOLUSD', base: 'SOL', quote: 'USD', tick: 0.01, maxLeverage: 10 },
     { id: 4, symbol: 'XRPUSD', base: 'XRP', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
+    { id: 5, symbol: 'BNBUSD', base: 'BNB', quote: 'USD', tick: 0.1, maxLeverage: 10 },
+    { id: 6, symbol: 'ADAUSD', base: 'ADA', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
+    { id: 7, symbol: 'DOGEUSD', base: 'DOGE', quote: 'USD', tick: 0.00001, maxLeverage: 10 },
+    { id: 8, symbol: 'AVAXUSD', base: 'AVAX', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 9, symbol: 'DOTUSD', base: 'DOT', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 10, symbol: 'LINKUSD', base: 'LINK', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 11, symbol: 'LTCUSD', base: 'LTC', quote: 'USD', tick: 0.01, maxLeverage: 10 },
+    { id: 12, symbol: 'BCHUSD', base: 'BCH', quote: 'USD', tick: 0.1, maxLeverage: 10 },
+    { id: 13, symbol: 'ATOMUSD', base: 'ATOM', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 14, symbol: 'UNIUSD', base: 'UNI', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 15, symbol: 'NEARUSD', base: 'NEAR', quote: 'USD', tick: 0.001, maxLeverage: 10 },
+    { id: 16, symbol: 'SUIUSD', base: 'SUI', quote: 'USD', tick: 0.0001, maxLeverage: 10 },
   ];
   function minuteHistory(sym, minutes, endSec) {
     const endMin = Math.floor(endSec / 60) * 60;
@@ -1000,8 +1016,8 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
   // the simulated LocalBackend.
   const BINANCE_REST = 'https://data-api.binance.vision';
   const BINANCE_WS = 'wss://data-stream.binance.vision/stream?streams=';
-  const LIVE_PAIRS = { 1: 'BTCUSDT', 2: 'ETHUSDT', 3: 'SOLUSDT', 4: 'XRPUSDT' };
-  const LIVE_TICKS = { 1: 0.01, 2: 0.01, 3: 0.01, 4: 0.0001 };
+  const LIVE_PAIRS = { 1: 'BTCUSDT', 2: 'ETHUSDT', 3: 'SOLUSDT', 4: 'XRPUSDT', 5: 'BNBUSDT', 6: 'ADAUSDT', 7: 'DOGEUSDT', 8: 'AVAXUSDT', 9: 'DOTUSDT', 10: 'LINKUSDT', 11: 'LTCUSDT', 12: 'BCHUSDT', 13: 'ATOMUSDT', 14: 'UNIUSDT', 15: 'NEARUSDT', 16: 'SUIUSDT' };
+  const LIVE_TICKS = { 1: 0.01, 2: 0.01, 3: 0.01, 4: 0.0001, 5: 0.1, 6: 0.0001, 7: 0.00001, 8: 0.001, 9: 0.001, 10: 0.001, 11: 0.01, 12: 0.1, 13: 0.001, 14: 0.001, 15: 0.001, 16: 0.0001 };
   const KLINE_LIMIT = 1000;
   const REFRESH_MS = 60000;
   // With no message for this long the stream counts as stale: prices stop moving the
@@ -1042,7 +1058,7 @@ footer{background:var(--panel);border-top:1px solid var(--border);display:flex;f
     }
     static async create(opts = {}) {
       const be = new LiveBackend(opts);
-      await be.start(opts.timeoutMs || 8000);
+      await be.start(opts.timeoutMs || 15000);
       return be;
     }
     async getJson(path, timeoutMs = 8000) {
@@ -1329,15 +1345,66 @@ function syncHeader() {
   for (const b of $('tfs').children) b.classList.toggle('on', b.dataset.tf === S.tf);
   $('symName').textContent = inst().symbol; $('tkSym').textContent = inst().symbol;
 }
-function renderSymMenu() {
-  $('symMenu').innerHTML = S.instruments.map((i) => { const q = S.quotes[i.id] || {};
-    return `<div class="row" data-id="${i.id}"><b>${esc(i.symbol)}</b><span class="mono">${fp(q.last, decimals(i.tick))}</span><span class="mono ${sgn(q.change24h)}">${(q.change24h || 0).toFixed(2)}%</span></div>`; }).join('');
+function symbolQuery(text) {
+  return String(text || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
-$('symBtn').onclick = (e) => { e.stopPropagation(); renderSymMenu(); $('symMenu').classList.toggle('open'); $('indMenu').classList.remove('open'); };
-$('symMenu').onclick = (e) => { const r = e.target.closest('.row'); if (r) selectSymbol(+r.dataset.id); };
-$('indBtn').onclick = (e) => { e.stopPropagation(); renderIndMenu(); $('indMenu').classList.toggle('open'); $('symMenu').classList.remove('open'); };
+function symbolMatches(inst, q) {
+  if (!q) return true;
+  const names = [inst.symbol, inst.base, `${inst.base}USD`, `${inst.base}USDT`];
+  return names.some((n) => n.includes(q));
+}
+function exactSymbol(text) {
+  const q = symbolQuery(text);
+  if (!q) return null;
+  return S.instruments.find((i) => [i.symbol, i.base, `${i.base}USD`, `${i.base}USDT`].includes(q)) || null;
+}
+function renderSymRows() {
+  const q = symbolQuery($('symFilter') ? $('symFilter').value : '');
+  const rows = S.instruments.filter((i) => symbolMatches(i, q)).map((i) => { const p = S.quotes[i.id] || {};
+    return `<div class="row ${i.id === S.symbol ? 'on' : ''}" data-id="${i.id}"><b>${esc(i.symbol)}</b><span class="mono">${fp(p.last, decimals(i.tick))}</span><span class="mono ${sgn(p.change24h)}">${(p.change24h || 0).toFixed(2)}%</span></div>`; }).join('');
+  $('symRows').innerHTML = rows || '<div class="empty">No matching symbol</div>';
+}
+function plotFromSearch() {
+  const typed = $('symFilter') ? $('symFilter').value : '';
+  const exact = exactSymbol(typed);
+  if (exact) { selectSymbol(exact.id); return; }
+  const first = $('symMenu').querySelector('.row');
+  if (first) selectSymbol(+first.dataset.id);
+}
+function renderSymMenu() {
+  $('symMenu').innerHTML = `<input id="symFilter" type="text" placeholder="Search symbol, then Enter" autocomplete="off" spellcheck="false"><div class="sym-hint">Type ETH or ETHUSDT, then press Enter or click the row</div><div id="symRows"></div>`;
+  renderSymRows();
+  const input = $('symFilter');
+  input.oninput = () => {
+    renderSymRows();
+    const exact = exactSymbol(input.value);
+    if (exact) selectSymbol(exact.id);
+  };
+  input.onkeydown = (e) => {
+    if (e.key === 'Escape') { closeMenus(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); plotFromSearch(); }
+  };
+}
+function placeMenu(menu, btn) {
+  const header = document.querySelector('header').getBoundingClientRect();
+  const r = btn.getBoundingClientRect();
+  menu.style.top = `${Math.max(header.bottom, r.bottom) + 4}px`;
+  menu.style.left = `${Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 4))}px`;
+}
+function toggleMenu(menu, btn) {
+  if (!menu.classList.toggle('open')) return;
+  placeMenu(menu, btn);
+}
+const closeMenus = () => { $('symMenu').classList.remove('open'); $('indMenu').classList.remove('open'); };
+document.body.appendChild($('symMenu'));
+document.body.appendChild($('indMenu'));
+$('symBtn').onclick = (e) => { e.stopPropagation(); renderSymMenu(); $('indMenu').classList.remove('open'); toggleMenu($('symMenu'), $('symBtn')); if ($('symMenu').classList.contains('open')) $('symFilter').focus(); };
+$('symMenu').onclick = (e) => { e.stopPropagation(); const r = e.target.closest('.row'); if (r) selectSymbol(+r.dataset.id); };
+$('indBtn').onclick = (e) => { e.stopPropagation(); renderIndMenu(); $('symMenu').classList.remove('open'); toggleMenu($('indMenu'), $('indBtn')); };
 $('indMenu').onclick = (e) => e.stopPropagation();
-document.addEventListener('click', () => { $('symMenu').classList.remove('open'); $('indMenu').classList.remove('open'); });
+document.addEventListener('click', closeMenus);
+addEventListener('resize', closeMenus);
+document.querySelector('header').addEventListener('scroll', closeMenus);
 function renderIndMenu() {
   const num = (k, f, v, min, max, step = 1) => `<input type="number" data-k="${k}" data-f="${f}" value="${v}" min="${min}" max="${max}" step="${step}">`;
   $('indMenu').innerHTML = Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${o.color ? `<span class="swatch" style="background:${o.color}"></span>` : ''}${esc(o.name)}
